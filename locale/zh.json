@@ -1,0 +1,18 @@
+{
+  "title": "DSH Reverse Skills（逆向技能与知识库）",
+  "description": "面向 DeepSeek Harness 的 IG5 协同逆向技能包：前置双轴分诊（re-triage）、国产引擎/网络验证实战速查卡与案例库，并随包内置 Detect It Easy、wx-dbg/wx-unicorn、EfiGuard/调试器插件与 Frida 脚本。",
+  "config": {
+    "autoExtractTools": {
+      "label": "首次启动自动解压内置工具",
+      "description": "默认开启。Windows 首次启动时使用系统自带 tar.exe 将随包内置的 Detect It Easy、wx-dbg/wx-unicorn、内核调试组件及脚本一次性解压至 ~/.dsh/dsh-re-skills/tools/。"
+    },
+    "prependDieToPath": {
+      "label": "将 DIE 目录注入 PATH",
+      "description": "默认开启。解压完成后将 Detect It Easy 目录加入当前进程 PATH，方便 Agent 或终端直接调用 diec.exe 进行查壳识别。"
+    },
+    "registerSlashCommand": {
+      "label": "注册 /re 快捷斜杠命令",
+      "description": "默认开启。注册 /re status、/re die <path>、/re playbooks、/re flows 快捷命令，仅执行只读查询与查壳。"
+    }
+  }
+}

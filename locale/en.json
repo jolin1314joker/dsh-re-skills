@@ -1,0 +1,18 @@
+{
+  "title": "DSH Reverse Skills",
+  "description": "IG5-first reverse engineering skills and knowledge base for DeepSeek Harness: dual-axis triage (re-triage), distilled battle playbooks, case library, and bundled DIE/wx-dbg/EfiGuard/Frida tools.",
+  "config": {
+    "autoExtractTools": {
+      "label": "Auto-extract bundled tools on first boot",
+      "description": "Enabled by default. On Windows, extracts bundled Detect It Easy, wx-dbg/wx-unicorn, kernel debugger helpers, and Frida scripts once into ~/.dsh/dsh-re-skills/tools/ using system tar.exe."
+    },
+    "prependDieToPath": {
+      "label": "Prepend DIE directory to PATH",
+      "description": "Enabled by default. Prepends the extracted Detect It Easy directory to process PATH so diec.exe can be called directly."
+    },
+    "registerSlashCommand": {
+      "label": "Register /re slash command",
+      "description": "Enabled by default. Registers /re status, /re die <path>, /re playbooks, and /re flows for read-only inspection and packer scanning."
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "name": "dsh-re-skills",
+  "version": "0.1.0",
+  "description": "DSH Reverse Skills（逆向技能与知识库）— IG5-first dual-axis reverse engineering triage, domestic engine/auth playbooks, and bundled DIE/wx-dbg/EfiGuard/Frida tools for DeepSeek Harness.",
+  "type": "module",
+  "license": "MIT",
+  "author": "jolin1314joker",
+  "homepage": "https://github.com/jolin1314joker/dsh-re-skills#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jolin1314joker/dsh-re-skills.git"
+  },
+  "main": "./src/index.js",
+  "icon": "./assets/logo.svg",
+  "exports": {
+    ".": "./src/index.js",
+    "./tools": "./src/bundled-tools.js",
+    "./assets/logo.svg": "./assets/logo.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "skills",
+    "vendor",
+    "assets",
+    "locale",
+    "cordis.patch.yml",
+    "dsh.plugin.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "dsh": ">=0.2.2-rc.1"
+  },
+  "dsh": {
+    "id": "dsh-re-skills",
+    "name": "DSH Reverse Skills（逆向技能与知识库）",
+    "version": "0.1.0",
+    "permissions": "注册前置逆向分诊技能（re-triage）与 /re 命令，零侵入 IG5；首次启动使用系统自带 tar.exe 将随包内置的 Detect It Easy（含 Qt5 DLL 与签名库）、wx-dbg/wx-unicorn、EfiGuard/调试器插件及 Frida 脚本解压至 ~/.dsh/dsh-re-skills/tools/ 并可选将 die 目录加入 PATH。",
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "dsh": ">=0.2.2-rc.1"
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "reverse-engineering",
+    "triage",
+    "die",
+    "frida",
+    "playbook",
+    "skills",
+    "ig5"
+  ],
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh": ">=0.2.2-rc.1",
+    "@deepseek-ai/schemastery": "^3.19.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  }
+}

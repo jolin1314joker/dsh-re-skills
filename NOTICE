@@ -1,0 +1,23 @@
+# Third-Party Notices
+
+This plugin packages the following third-party tools and reference materials inside
+`vendor/win32-x64/*.tar.gz` and `skills/re-triage/flows/`. Each component remains
+governed by its respective upstream license:
+
+1. **Detect It Easy (DIE)** (`die-bundle.tar.gz`)
+   - Upstream: https://github.com/horsicq/Detect-It-Easy
+   - License: MIT (includes Qt5 runtime libraries under LGPLv3 and OpenSSL 1.1 under Apache 2.0 / OpenSSL license; signature databases and YARA rules retain their upstream licenses).
+
+2. **wx-dbg & wx-unicorn** (`wx-dbg-unicorn.tar.gz`)
+   - Bundled as originally distributed in `wanxu-flow 2.5` (`wx-flow-02/tools`).
+   - Includes `wx-unicorn.dp64`, `wx-dbg.sys`, `bp_console.exe`, MCP bridge files, and kernel symbol cache.
+
+3. **EfiGuard & Debugger Plugins** (`kernel-vendor.tar.gz`)
+   - EfiGuard upstream: https://github.com/Mattiwatti/EfiGuard (GPLv3).
+   - Debugger plugins (`wanxu-x32mcp.dp32`, `wanxu-x64mcp.dp64`, hide/config helpers) and deployment scripts as distributed in `wanxu-flow 2.5` (`wx-flow-09`).
+
+4. **Recon & Android Lua Frida Scripts** (`scripts-bundle.tar.gz`)
+   - PowerShell reconnaissance scripts and Python/Frida dump scripts as distributed in `wanxu-flow 2.5` (`wx-flow-01/scripts` and `wx-flow-10/scripts`).
+
+5. **Knowledge Base & Methodology** (`skills/re-triage/`)
+   - Derived from `wanxu-flow 2.5` methodology, dual-axis matrices, Frida Windows references, and sanitized reverse-engineering case studies.

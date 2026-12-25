@@ -1,0 +1,9 @@
+# dsh-re-skills bundle patch (purely additive, zero intrusion to IG5)
+#
+# Does NOT disable, override, or modify `dsh-infinite-gen-5` or any official
+# service. Registers a single model-invocable pre-flight triage skill
+# (`re-triage`), an optional `/re` slash command, and extracts bundled tools
+# locally to `~/.dsh/dsh-re-skills/tools/` on first Windows startup.
+- insert:
+    - id: dsh-re-skills
+      name: dsh-re-skills

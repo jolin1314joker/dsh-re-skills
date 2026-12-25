@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#bg)" stroke="#334155" stroke-width="2" />
+  <!-- Shield outline -->
+  <path d="M64 24 L94 36 V62 C94 82 81 96 64 104 C47 96 34 82 34 62 V36 Z" fill="none" stroke="url(#accent)" stroke-width="5" stroke-linejoin="round" />
+  <!-- Radar rings -->
+  <circle cx="64" cy="60" r="18" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-opacity="0.45" />
+  <circle cx="64" cy="60" r="9" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-opacity="0.75" />
+  <!-- Crosshair ticks -->
+  <line x1="64" y1="36" x2="64" y2="44" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="64" y1="76" x2="64" y2="84" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="40" y1="60" x2="48" y2="60" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round" />
+  <line x1="80" y1="60" x2="88" y2="60" stroke="#E2E8F0" stroke-width="2.5" stroke-linecap="round" />
+  <!-- Center dot -->
+  <circle cx="64" cy="60" r="3.5" fill="#F8FAFC" />
+  <!-- Code chevrons -->
+  <path d="M51 54 L45 60 L51 66" fill="none" stroke="#818CF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M77 54 L83 60 L77 66" fill="none" stroke="#818CF8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
