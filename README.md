@@ -48,7 +48,18 @@
 
 ## 安装方式
 
-在 DeepSeek Harness 中启用「自定义插件市场」，添加包含本插件的索引源后搜索 **DSH Reverse Skills（逆向技能与知识库）** 一键安装，完全重启 DSH 即生效。
+1. 打开 DeepSeek Harness，进入 **「插件」** → 点击「实验性插件」旁的 **「更多」** → 启用 **「自定义插件市场」**。
+2. 进入 **「发现 → 添加索引源」**，填入统一插件索引源地址（详见 [dsh-plugin-index](https://github.com/jolin1314joker/dsh-plugin-index)）：
+
+   ```text
+   https://jolin1314joker.github.io/dsh-plugin-index/index.json
+   ```
+
+3. 选择 **DSH Reverse Skills（逆向技能与知识库）**，核对来源为 `jolin1314joker/dsh-re-skills` 后点击安装。
+4. **完全重启 DSH** —— 插件会在首次启动时自动将随包工具解压至 `~/.dsh/dsh-re-skills/tools/` 并把 `die/` 加入进程 `PATH`，直接可用。
+
+> [!TIP]
+> 同一个索引源同时收录了 [`dsh-niubash`](https://github.com/jolin1314joker/dsh-niubash)（Windows 原生极速 Bash），添加一次索引即可按需安装多个插件。
 
 ## 配置项
 
