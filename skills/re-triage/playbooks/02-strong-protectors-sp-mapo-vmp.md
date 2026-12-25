@@ -34,6 +34,11 @@
    - **找 OEP**：x64 `NtProtectVirtualMemory` SSN=`0x50`，但 VMP 3.12.0 大量使用手写 **direct syscall** 绕过 `ntdll` 入口断点；需采用两层观察（`ntdll` 入口未命中时，监测代码内容变化 + 页面转为 `PAGE_EXECUTE_*` + 在恢复范围设执行停点抓首次执行 `RIP`）。
    - **脱壳后“本机能跑、换机/重启就崩”二分法**：先记四要素（实际基址、故障 `RIP`、访问类型、被访问地址）——指向旧基址 **EXE 内部地址槽** = 缺/坏 **`.reloc`（`DIR64`）**；指向旧进程**外部 DLL 函数地址**（如 `FlsGetValue`）= 漏修 **IAT**。
    - **边界**：仅针对纯外壳层（不含 VM OEP、不含 SDK 源码虚拟化与去虚拟化）。
+8. **VMP 3.12.0 IAT 跳板仿真归因与虚化入口 Native Shim 接管**：
+   - **IAT 跳板本质**：`FF 25 <iat>` 被替换为 5 字节 `E8 rel32`，内部是短前缀（保存现场 → `add [esp], off` 读运行期已解密表项 → `± const` 得真实 API → 还原栈与寄存器跳转）；注意其中 `test`/`lea` 写标志位供 `jge` 使用，不能盲删。
+   - **批量归因**：对 `.text` 落在保护代码区的 `E8 rel32`，用 **Unicorn 3 组带种子合成寄存器 + 独立合成栈 + 返回哨兵** 离线仿真归因（避免原进程上下文干扰或全 0 走错分支）。**避坑**：PyInstaller 冻结 Unicorn 易在 `mem_map` 附近报 `0xC0000409`，重仿真 worker 交给本机原生 CPython。
+   - **虚化辅助入口**：遇少量被虚拟化的系统调用入口（如 `FindResourceExW` / `LoadResource`），不硬拆 VM，在 `.vmpfix` 放 **Native Shim**（5 字节相对 `JMP` 接管 + 运行时重算新 IAT `disp32`）。
+   - **边界**：属于运行态外层重建（不翻译核心 VM handler），跨样本需重新分析保护代码范围与样本指纹。
 
 ## 4. 高频踩坑与避坑清单
 | 踩坑现象 | 真实原因与正解 |

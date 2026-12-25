@@ -9,12 +9,12 @@ function readJson(rel) {
   return JSON.parse(readFileSync(join(root, rel), 'utf8'))
 }
 
-test('package.json and dsh.plugin.json align on v0.1.2 and zero-intrusion skill contribution', () => {
+test('package.json and dsh.plugin.json align on v0.1.3 and zero-intrusion skill contribution', () => {
   const pkg = readJson('package.json')
   const manifest = readJson('dsh.plugin.json')
 
   assert.equal(pkg.name, 'dsh-re-skills')
-  assert.equal(pkg.version, '0.1.2')
+  assert.equal(pkg.version, '0.1.3')
   assert.equal(pkg.version, manifest.version)
   assert.equal(pkg.icon, './assets/logo.svg')
   assert.equal(manifest.icon, './assets/logo.svg')

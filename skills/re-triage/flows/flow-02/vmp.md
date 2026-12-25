@@ -302,3 +302,23 @@ def compensate_4bytes(modified: bytearray, start: int, end: int, patch_off: int,
 ### 3. 适用边界
 - 必须在**同一个固定长度 CRC32 校验区间 `[start, end)`** 内存在 **4 字节可自由修改的空闲区**（如 DOS stub / 段尾 padding）；
 - 对不包含补偿区的局部校验、SHA/Authenticode 签名校验、或 VM 内部受保护逻辑**无效**。
+
+## VMP 3.12.0 IAT 导入保护仿真归因与 Native Shim 边界接管
+
+> 适用范围：开启导入保护的 VMP 3.12.0 运行态外层 PE 重建（x86/x64）；**不涉及核心 VM 去虚拟化**。
+
+### 1. IAT 跳板微观结构（为何可离线仿真）
+- 原版 6 字节 `FF 25 <iat>` → 5 字节 `E8 <rel32>`（`call <壳内跳板>`）。
+- 跳板开头 `push edx; push ebx; pushfd` 保存现场；中间看似垃圾的 `test`/`lea` 实际为后续 `jge` 和索引计算服务，不可盲删。
+- 核心计算：`add [esp], <off>` → 从保护段（如 `.O-7`）读取运行期已解密 `dword` → 减去/加上固定常数 → 得到真实 API 地址并保持 `[esp]` 返回地址与参数布局不变。
+
+### 2. 运行态基线与 Unicorn 3 种子合成仿真归因
+1. **规范基线**：程序跑到主窗后保持暂停做只读捕获；将各节改为页对齐并令 `PointerToRawData = VirtualAddress`（`FileAlignment = SectionAlignment = 0x1000`），避免旧 `raw=0` 不可加载。
+2. **候选提取**：在 `.text` 扫描 `E8 rel32` 目标落入当前样本保护代码区的调用位点。
+3. **3 种子合成仿真**：不直接使用原进程寄存器，也不全填 0；在隔离 Unicorn 上下文中构造 3 组带种子的合成寄存器 + 独立合成栈 + 返回哨兵，只采纳满足调用契约的导出函数命中。
+4. **工程避坑**：PyInstaller 冻结的 Unicorn 子进程在 `mem_map` 附近易触发 `0xC0000409`；CPU 密集的仿真分类 worker 建议交给本机原生 CPython（如 Unicorn 2.1.4 + Capstone 5.0.7）执行。
+
+### 3. 虚化辅助入口 Native Shim 接管
+- 遇到少量被虚拟化的辅助入口（如 `FindResourceExW` / `LoadResource`），**不硬拆 VM handler**；
+- 在预留节 `.vmpfix` 写入语义等价的原生 shim（按新 IAT 动态重算 `disp32`，零硬编码旧 DLL 地址），并在原入口写 5 字节相对 `JMP` 接管。
+- 验收标准：除 `pefile` 结构合法外，必须实机启动验证主窗、**自加载自身 PE**、关键对话框、存活与受控退出；再单独补充 ASLR 变基址/跨机验证。

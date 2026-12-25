@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url'
 
 import { debugLog, warnLog } from './log.js'
 
-export const TOOLS_VERSION = '0.1.2'
+export const TOOLS_VERSION = '0.1.3'
 export const READY_MARKER = '.ready'
 
 export const TOOL_ARCHIVES = Object.freeze([
