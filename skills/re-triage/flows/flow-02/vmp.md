@@ -233,3 +233,72 @@ log "VMSTEP DONE buf={start}"
 - 每次动作记录 attempts.md (shell名/版本/层/结果)。
 - 硬件断点被检测(崩溃/自毁) → 立即降级为内存访问断点或改用 dump 后静态分析。
 - 一切 .sys 驱动样本只在隔离 VM 里做。
+
+## VMP 3.12.0 纯外壳脱壳要点（Direct Syscall OEP + 跨机崩溃排查）
+
+> 适用范围：仅外壳层（Packer，不含 VM OEP、不含 SDK 虚拟化/去虚拟化）。
+
+### 1. 两层 OEP 观察（应对 direct syscall）
+- Windows x64 下 `NtProtectVirtualMemory` SSN = `0x50`。VMP 3.12.0 大量使用手写 **direct syscall**，只在 `ntdll!NtProtectVirtualMemory` 入口下断会完全漏抓。
+- **第一层**：观察 `ntdll!NtProtectVirtualMemory`。
+- **第二层**：若第一层未命中，但主模块出现「代码内容发生变化 + 页面最终转为可执行（`PAGE_EXECUTE_READ` / `PAGE_EXECUTE_READWRITE`）+ 随后被首次执行」，则改盯 direct syscall 路径或在刚恢复为可执行的范围下执行停点，暂停后读取首次执行的 `RIP`。
+- Dump 期间全程保持目标进程暂停，避免非原子快照；64 位目标务必使用原生 64 位工具枚举模块。
+
+### 2. 脱壳产物“本机能跑、换机/重启就崩”二分排查
+发生崩溃时先记录四要素：**实际加载基址、故障 `RIP`、访问类型、被访问地址**：
+- **指向旧基址 EXE 内部地址槽** → 映像未随 ASLR 移动，补 **`.reloc`**（AMD64 `DIR64` 槽位）；
+- **指向旧进程外部 DLL 函数地址**（如 `FlsGetValue`）→ 残留硬编码运行时地址，补 **IAT** 交由 Windows 加载器解析。
+- 验收必须包含 **ASLR 变基址或跨机启动测试**。
+
+## VMP 3.12.0 CRC32 自校验绕过（4 字节 GF(2) 线性补偿）
+
+> 适用范围：对未虚拟化区域做小范围 Patch 时绕过 `File corrupted!` 弹窗；**不涉及脱壳或 VM 去虚拟化**。
+
+### 1. 硬指纹与多项式核验
+- 256 项 `u32` CRC 查找表按固定掩码异或存储：`stored[i] = std_table[i] ^ mask`（如 `0x26BED02E`），运行时查表后再次 `xor r8d, mask` 抵消。
+- 核验捷径：`stored[0] ^ mask == 0` 且 `stored[0x80] ^ mask == 0xEDB88320`（标准 IEEE 802.3 反射多项式），并核对 256/256 项一致。
+
+### 2. 最小 GF(2) 4 字节补偿求解器
+```python
+import zlib
+
+def crc32(data: bytes) -> int:
+    return zlib.crc32(data) & 0xFFFFFFFF
+
+def compensate_4bytes(modified: bytearray, start: int, end: int, patch_off: int, target_crc: int) -> bytes:
+    baseline = crc32(modified[start:end])
+    delta = baseline ^ target_crc
+    if delta == 0:
+        return bytes(modified)
+    basis: dict[int, tuple[int, int]] = {}
+    for bit in range(32):
+        probe = bytearray(modified[start:end])
+        probe[patch_off - start + bit // 8] ^= 1 << (bit % 8)
+        vec = crc32(probe) ^ baseline
+        comb = 1 << bit
+        while vec:
+            piv = vec.bit_length() - 1
+            if piv in basis:
+                vec ^= basis[piv][0]
+                comb ^= basis[piv][1]
+            else:
+                basis[piv] = (vec, comb)
+                break
+    sol = 0
+    while delta:
+        piv = delta.bit_length() - 1
+        if piv not in basis:
+            raise ValueError("32 bits cannot span target CRC delta")
+        delta ^= basis[piv][0]
+        sol ^= basis[piv][1]
+    out = bytearray(modified)
+    for bit in range(32):
+        if sol & (1 << bit):
+            out[patch_off + bit // 8] ^= 1 << (bit % 8)
+    assert crc32(out[start:end]) == target_crc
+    return bytes(out)
+```
+
+### 3. 适用边界
+- 必须在**同一个固定长度 CRC32 校验区间 `[start, end)`** 内存在 **4 字节可自由修改的空闲区**（如 DOS stub / 段尾 padding）；
+- 对不包含补偿区的局部校验、SHA/Authenticode 签名校验、或 VM 内部受保护逻辑**无效**。
