@@ -1,6 +1,6 @@
 {
   "id": "dsh-external/dsh-re-skills",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "icon": "./assets/logo.svg",
   "main": "./src/index.js",
   "description": "DSH Reverse Skills: IG5-first dual-axis reverse engineering triage, domestic engine/auth playbooks, case library, and bundled DIE/wx-dbg/EfiGuard/Frida tools.",

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { apply } from '../src/index.js'
+import { apply, mountPlugin } from '../src/index.js'
 
 function createMockCtx() {
   const skills = new Map()
@@ -43,9 +43,21 @@ function createMockCtx() {
   return { ctx, skills, commands, getDisposedCount: () => disposedCount }
 }
 
-test('apply registers only re-triage skill and /re command, and disposes cleanly', async () => {
+test('apply returns strictly undefined for Cordis compatibility', () => {
   const mock = createMockCtx()
-  const instance = await apply(
+  const ret = apply(mock.ctx, {
+    autoExtractTools: false,
+    prependDieToPath: false,
+    registerSlashCommand: true,
+  })
+  assert.equal(ret, undefined)
+  assert.deepEqual([...mock.skills.keys()], ['re-triage'])
+  assert.deepEqual([...mock.commands.keys()], ['re'])
+})
+
+test('mountPlugin registers only re-triage skill and /re command, and disposes cleanly', async () => {
+  const mock = createMockCtx()
+  const instance = mountPlugin(
     mock.ctx,
     { autoExtractTools: false, prependDieToPath: false, registerSlashCommand: true },
     { toolsDir: 'C:\\nonexistent-dsh-re-skills-test' },

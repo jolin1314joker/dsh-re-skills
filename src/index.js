@@ -100,7 +100,7 @@ function buildSlashCommand({ root, toolsState, getPaths }) {
   }
 }
 
-export async function apply(ctx, config = {}, options = {}) {
+export function mountPlugin(ctx, config = {}, options = {}) {
   const root = options.root ?? pluginRootDir()
   const targetDir = options.toolsDir ?? defaultToolsDir()
   const vendorDir = options.vendorDir ?? bundledVendorDir(root)
@@ -133,7 +133,12 @@ export async function apply(ctx, config = {}, options = {}) {
       if (disposed) return
       const service = scope.get('skills')
       const remove = service.register(skill)
-      return () => { if (typeof remove === 'function') remove() }
+      const cleanup = () => { if (typeof remove === 'function') remove() }
+      if (typeof scope.effect === 'function') {
+        scope.effect(() => cleanup)
+        return
+      }
+      return cleanup
     }))
 
     if (registerSlashCommand) {
@@ -141,7 +146,12 @@ export async function apply(ctx, config = {}, options = {}) {
         if (disposed) return
         const service = scope.get('commands')
         const remove = service.register(command)
-        return () => { if (typeof remove === 'function') remove() }
+        const cleanup = () => { if (typeof remove === 'function') remove() }
+        if (typeof scope.effect === 'function') {
+          scope.effect(() => cleanup)
+          return
+        }
+        return cleanup
       }))
     }
   }
@@ -157,4 +167,12 @@ export async function apply(ctx, config = {}, options = {}) {
   }
 
   return { skill, command, toolsState, dispose }
+}
+
+/**
+ * Cordis plugin entrypoint — MUST return `undefined` (never a plain object),
+ * otherwise Cordis throws `TypeError: Invalid effect`.
+ */
+export function apply(ctx, config = {}) {
+  mountPlugin(ctx, config)
 }
